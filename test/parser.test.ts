@@ -37,6 +37,12 @@ test('parseCliArgs parses json and format flags', () => {
   assert.equal(parsed.flags.format, 'json');
 });
 
+test('parseCliArgs keeps query params for whoami', () => {
+  const parsed = parseCliArgs(['whoami', '--param', 'fields=task']);
+  assert.equal(parsed.kind, 'whoami');
+  assert.deepEqual(parsed.flags.params, {fields: 'task'});
+});
+
 test('parseCliArgs parses request body and method options', () => {
   const parsed = parseCliArgs(['request', '/products/1/stories', '--method', 'POST', '--body', '{"name":"x"}']);
   assert.equal(parsed.kind, 'request');

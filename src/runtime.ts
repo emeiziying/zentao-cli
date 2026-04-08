@@ -153,7 +153,7 @@ ${shared}`;
 Commands:
   zentao login --base-url <url> --account <account> [--password-stdin]
   zentao logout
-  zentao whoami
+  zentao whoami [--param key=value]
   zentao config show
   zentao products list|get
   zentao projects list|get
@@ -170,6 +170,7 @@ Commands:
 
 Examples:
   zentao login --base-url https://zentao.example.com --account admin --password-stdin
+  zentao whoami --param fields=task --pretty
   zentao products list --page 1 --limit 20
   zentao stories list --product 3 --pretty
   zentao request /products/1/stories --param status=unclosed --pretty
@@ -364,7 +365,10 @@ async function handleWhoAmI(
     credentials as AuthContext,
     deps.keychain,
     deps.fetchImpl,
-    {path: '/user'}
+    {
+      path: '/user',
+      query: command.flags.params,
+    }
   );
 
   return {

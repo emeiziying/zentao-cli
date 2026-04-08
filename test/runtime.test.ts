@@ -276,6 +276,34 @@ test('runCli passes through request command body and params', async () => {
   assert.equal(io.stdout.join('').trim(), '{"ok":1}');
 });
 
+test('runCli forwards whoami query params for undocumented task field access', async () => {
+  const configStore = new MemoryConfigStore({
+    version: 1,
+    baseUrl: 'https://zentao.example.com',
+    account: 'admin',
+  });
+  const keychain = new MemoryKeychain();
+  await keychain.setToken('https://zentao.example.com', 'admin', 'token-1');
+  const io = createMemoryIo();
+
+  const exitCode = await runCli(['whoami', '--param', 'fields=task'], {
+    env: {},
+    io: io.io,
+    configStore,
+    keychain,
+    fetchImpl: async (input, init) => {
+      const url = input instanceof URL ? input : new URL(String(input));
+      assert.equal(url.pathname, '/api.php/v1/user');
+      assert.equal(url.searchParams.get('fields'), 'task');
+      assert.equal(init?.method, 'GET');
+      return jsonResponse({task: {id: 9, name: 'Current task'}});
+    },
+  });
+
+  assert.equal(exitCode, 0);
+  assert.equal(io.stdout.join('').trim(), '{"ok":true,"action":"whoami","user":{"task":{"id":9,"name":"Current task"}}}');
+});
+
 test('runCli resolves env overrides before config values in config show', async () => {
   const configStore = new MemoryConfigStore({
     version: 1,
@@ -314,6 +342,7 @@ test('runCli help output uses zentao as the only command name', async () => {
   assert.equal(exitCode, 0);
   assert.match(output, /\bzentao login\b/);
   assert.doesNotMatch(output, /\bzentao-cli login\b/);
+  assert.match(output, /zentao whoami \[--param key=value\]/);
   assert.match(output, /--json\s+Force JSON output\./);
   assert.match(output, /--format <type>\s+Set output format: json, table, text\./);
 });

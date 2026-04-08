@@ -65,7 +65,7 @@ Priority order is command flags, then environment variables, then local config o
 ```text
 zentao login --base-url <url> --account <account> [--password-stdin]
 zentao logout
-zentao whoami
+zentao whoami [--param key=value]
 zentao config show
 zentao products list|get
 zentao projects list|get
@@ -123,6 +123,12 @@ List stories for a product:
 
 ```bash
 zentao stories list --product 3 --param status=unclosed
+```
+
+Fetch the current user's active task on instances that support the undocumented `fields=task` query:
+
+```bash
+zentao whoami --param fields=task --pretty
 ```
 
 Force JSON for scripts:

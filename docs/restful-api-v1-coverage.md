@@ -19,7 +19,7 @@ These are the v1.0 endpoints that currently have dedicated CLI commands instead 
 | Module | API | CLI command | Runtime path |
 | --- | --- | --- | --- |
 | Token | 获取Token | `zentao login` | `POST /tokens` |
-| 用户 | 获取我的个人信息 | `zentao whoami` | `GET /user` |
+| 用户 | 获取我的个人信息 | `zentao whoami [--param fields=task]` | `GET /user` |
 | 用户 | 获取用户列表 | `zentao users list` | `GET /users` |
 | 用户 | 获取用户信息 | `zentao users get <id>` | `GET /users/:id` |
 | 产品 | 获取产品列表 | `zentao products list` | `GET /products` |
@@ -223,6 +223,7 @@ Legend:
 ## Notes
 
 - `stories` is the CLI resource name for the handbook's "需求" module.
+- `zentao whoami --param fields=task` forwards to `GET /user?fields=task`. This behavior is intentionally supported for instances that expose the user's current task even though `fields` is not documented in the official v1.0 handbook.
 - `executions list` is only wrapped for the project-scoped list endpoint.
 - `tasks list` is only wrapped for the execution-scoped list endpoint.
 - `bugs list` is only wrapped for the product-scoped list endpoint.
