@@ -30,14 +30,13 @@ Login and store credentials:
 printf '%s' 'your-password' | zentao login \
   --base-url https://zentao.example.com \
   --account admin \
-  --password-stdin \
-  --pretty
+  --password-stdin
 ```
 
 Run a basic query:
 
 ```bash
-zentao products list --page 1 --limit 20 --pretty
+zentao products list --page 1 --limit 20
 ```
 
 ## Configuration
@@ -85,6 +84,8 @@ zentao request <path> [--method GET] [--param key=value] [--body <json-or-@file>
 Shared flags:
 
 ```text
+--json
+--format <json|table|text>
 --pretty
 --raw
 --base-url <url>
@@ -94,18 +95,40 @@ Shared flags:
 --help
 ```
 
+## Output modes
+
+Wrapped commands use smart defaults:
+
+- In an interactive terminal, `list` commands render as tables and detail commands render as readable text blocks.
+- In non-TTY contexts such as pipes, scripts, or skills, wrapped commands keep returning JSON.
+- `zentao request ...` keeps JSON as its default output even in TTY mode.
+
+Use explicit flags when you need a fixed format:
+
+- `--json` forces compact JSON
+- `--pretty` forces formatted JSON
+- `--format json|table|text` selects an exact output mode
+
+For scripts or skills that depend on structured output, prefer `--json` or `--pretty` explicitly instead of relying on the default.
+
 ## Examples
 
 List products:
 
 ```bash
-zentao products list --page 1 --limit 20 --pretty
+zentao products list --page 1 --limit 20
 ```
 
 List stories for a product:
 
 ```bash
-zentao stories list --product 3 --param status=unclosed --pretty
+zentao stories list --product 3 --param status=unclosed
+```
+
+Force JSON for scripts:
+
+```bash
+zentao stories list --product 3 --param status=unclosed --json
 ```
 
 Call an unwrapped endpoint directly:
@@ -115,6 +138,8 @@ zentao request /products/1/stories --param status=unclosed --pretty
 ```
 
 ## Output contract
+
+The JSON contract is unchanged. Wrapped commands still return the same JSON structure whenever output mode is `json` or `pretty`, and `request` still returns raw JSON by default.
 
 Wrapped `list` commands return:
 
@@ -153,6 +178,10 @@ Errors return:
 }
 ```
 
+## API coverage
+
+For a full inventory of the official RESTful API v1.0 modules and the current wrapper coverage in this repository, see [docs/restful-api-v1-coverage.md](docs/restful-api-v1-coverage.md).
+
 ## Development
 
 Install dependencies:
@@ -177,4 +206,10 @@ Run the test suite:
 
 ```bash
 pnpm test
+```
+
+Run the type checker:
+
+```bash
+pnpm exec tsc --noEmit
 ```

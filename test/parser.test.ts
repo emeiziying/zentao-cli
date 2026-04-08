@@ -30,12 +30,33 @@ test('parseCliArgs parses scoped list commands and repeated params', () => {
   assert.equal(parsed.flags.pretty, true);
 });
 
+test('parseCliArgs parses json and format flags', () => {
+  const parsed = parseCliArgs(['products', 'list', '--json', '--format', 'json']);
+  assert.equal(parsed.kind, 'list');
+  assert.equal(parsed.flags.json, true);
+  assert.equal(parsed.flags.format, 'json');
+});
+
 test('parseCliArgs parses request body and method options', () => {
   const parsed = parseCliArgs(['request', '/products/1/stories', '--method', 'POST', '--body', '{"name":"x"}']);
   assert.equal(parsed.kind, 'request');
   assert.equal(parsed.path, '/products/1/stories');
   assert.equal(parsed.flags.method, 'POST');
   assert.equal(parsed.flags.body, '{"name":"x"}');
+});
+
+test('parseCliArgs rejects conflicting output flags', () => {
+  for (const argv of [
+    ['products', 'list', '--json', '--format', 'text'],
+    ['products', 'list', '--pretty', '--format', 'table'],
+    ['products', 'list', '--raw', '--format', 'table'],
+  ]) {
+    assert.throws(() => parseCliArgs(argv), (error: unknown) => {
+      assert.ok(error instanceof CliError);
+      assert.equal(error.code, 'INVALID_ARGUMENT');
+      return true;
+    });
+  }
 });
 
 test('parseCliArgs rejects malformed param values', () => {

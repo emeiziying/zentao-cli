@@ -6,13 +6,13 @@ import {CliError} from './errors.ts';
 import {ApiClient} from './http.ts';
 import {MacOsKeychain, type KeychainLike} from './keychain.ts';
 import {normalizeGetEnvelope, normalizeListEnvelope} from './normalize.ts';
-import {writeJson} from './output.ts';
+import {resolveSuccessOutputMode, writeCommandResult} from './output.ts';
 import {parseCliArgs} from './parser.ts';
 import type {ParsedCommand, RuntimeCredentials} from './types.ts';
 
 export interface RuntimeIO {
-  stdout: {write(chunk: string): void};
-  stderr: {write(chunk: string): void};
+  stdout: {write(chunk: string): void; isTTY?: boolean};
+  stderr: {write(chunk: string): void; isTTY?: boolean};
   stdin: {
     isTTY?: boolean;
     setEncoding?(encoding: BufferEncoding): void;
@@ -118,8 +118,14 @@ function parseBody(rawBody: string): unknown {
 
 export function getHelpText(resource?: string): string {
   const shared = `
+Output defaults:
+  Wrapped commands use table/text in TTY mode and JSON in non-TTY mode.
+  \`request\` stays JSON by default unless you explicitly set --format.
+
 Global options:
-  --pretty              Format JSON output.
+  --json                Force JSON output.
+  --format <type>       Set output format: json, table, text.
+  --pretty              Force pretty JSON output.
   --raw                 Return upstream JSON for wrapped resource commands.
   --base-url <url>      Override ${ENV_KEYS.baseUrl}.
   --account <name>      Override ${ENV_KEYS.account}.
@@ -477,6 +483,7 @@ export async function runCli(argv: string[], dependencies: RuntimeDependencies =
       break;
   }
 
-  writeJson(io.stdout, result, command.flags.pretty);
+  const outputMode = resolveSuccessOutputMode(command, io.stdout.isTTY);
+  writeCommandResult(io.stdout, result, command, outputMode);
   return 0;
 }

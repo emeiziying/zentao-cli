@@ -1,6 +1,6 @@
 import {LIST_RESOURCES, type ListResource} from './constants.ts';
 import {CliError} from './errors.ts';
-import type {ParsedCommand, ParsedFlagValues} from './types.ts';
+import type {OutputFormat, ParsedCommand, ParsedFlagValues} from './types.ts';
 
 interface OptionSpec {
   takesValue: boolean;
@@ -18,7 +18,9 @@ const OPTION_SPECS: Record<string, OptionSpec> = {
   '--execution': {takesValue: true},
   '--method': {takesValue: true},
   '--body': {takesValue: true},
+  '--format': {takesValue: true},
   '--param': {takesValue: true, multiple: true},
+  '--json': {takesValue: false},
   '--pretty': {takesValue: false},
   '--raw': {takesValue: false},
   '--help': {takesValue: false},
@@ -57,6 +59,12 @@ function parseKeyValuePairs(values: string[]): Record<string, string> {
 function getLastValue(values: Record<string, string[]>, name: string): string | undefined {
   const items = values[name];
   return items?.[items.length - 1];
+}
+
+function parseOutputFormat(value: string | undefined): OutputFormat | undefined {
+  if (value === undefined) return undefined;
+  if (value === 'json' || value === 'table' || value === 'text') return value;
+  throw new CliError('INVALID_ARGUMENT', '--format must be one of: json, table, text.');
 }
 
 function parseOptions(argv: string[]): ParsedOptions {
@@ -116,12 +124,28 @@ function getFlags(options: ParsedOptions): ParsedFlagValues {
     execution: parseIntegerOption(getLastValue(options.values, '--execution'), '--execution'),
     method: getLastValue(options.values, '--method'),
     body: getLastValue(options.values, '--body'),
+    format: parseOutputFormat(getLastValue(options.values, '--format')),
     params: parseKeyValuePairs(options.values['--param'] ?? []),
+    json: options.booleans.has('--json'),
     raw: options.booleans.has('--raw'),
     pretty: options.booleans.has('--pretty'),
     help: options.booleans.has('--help'),
     passwordStdin: options.booleans.has('--password-stdin'),
   };
+}
+
+function validateOutputFlags(flags: ParsedFlagValues): void {
+  if (flags.json && flags.format && flags.format !== 'json') {
+    throw new CliError('INVALID_ARGUMENT', '`--json` cannot be combined with `--format table` or `--format text`.');
+  }
+
+  if (flags.pretty && flags.format && flags.format !== 'json') {
+    throw new CliError('INVALID_ARGUMENT', '`--pretty` cannot be combined with `--format table` or `--format text`.');
+  }
+
+  if (flags.raw && flags.format && flags.format !== 'json') {
+    throw new CliError('INVALID_ARGUMENT', '`--raw` cannot be combined with `--format table` or `--format text`.');
+  }
 }
 
 function parseId(value: string | undefined, label: string): number {
@@ -161,6 +185,7 @@ function parseResourceCommand(positionals: string[], flags: ParsedFlagValues): P
 export function parseCliArgs(argv: string[]): ParsedCommand {
   const parsedOptions = parseOptions(argv);
   const flags = getFlags(parsedOptions);
+  validateOutputFlags(flags);
   const [command, second] = parsedOptions.positionals;
 
   if (!command || flags.help) {

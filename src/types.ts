@@ -26,6 +26,9 @@ export interface RequestSpec {
   timeoutMs?: number;
 }
 
+export type OutputFormat = 'json' | 'table' | 'text';
+export type ResolvedOutputFormat = 'json' | 'json-pretty' | 'table' | 'text';
+
 export interface ParsedFlagValues {
   baseUrl?: string;
   account?: string;
@@ -37,7 +40,9 @@ export interface ParsedFlagValues {
   execution?: number;
   method?: string;
   body?: string;
+  format?: OutputFormat;
   params: Record<string, string>;
+  json: boolean;
   raw: boolean;
   pretty: boolean;
   help: boolean;
