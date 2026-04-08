@@ -1,0 +1,25 @@
+{
+  "name": "zentao-cli",
+  "version": "0.1.0",
+  "description": "Node.js 22 TypeScript CLI for Zentao RESTful API v1",
+  "type": "module",
+  "bin": {
+    "zentao": "./src/cli.ts"
+  },
+  "scripts": {
+    "start": "node ./src/cli.ts",
+    "test": "node --test"
+  },
+  "keywords": [
+    "zentao",
+    "cli",
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.1",
+    "typescript": "^5.8.3"
+  }
+}
